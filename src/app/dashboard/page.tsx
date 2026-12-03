@@ -45,7 +45,9 @@ export default function Dashboard() {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [sessionUser, setSessionUser] = useState<SessionUser | null>(null)
   const [clipCreating, setClipCreating] = useState(false)
-  const [lastClipTime, setLastClipTime] = useState(0)
+  const userRef = useRef<SessionUser | null>(null) // lu par la boucle d'analyse (évite une valeur périmée)
+  const lastClipRef = useRef(0)
+  const clipBusyRef = useRef(false)
   const hypeHighRef = useRef<number>(0) // timestamp when hype first went above threshold
   const twitchClientRef = useRef<WebSocket | null>(null)
   const feedRef = useRef<HTMLDivElement>(null)
@@ -55,6 +57,7 @@ export default function Dashboard() {
   useEffect(() => {
     fetch('/api/auth/me').then(r => r.json()).then(u => {
       if (u) {
+        userRef.current = u
         setSessionUser(u)
         setChannel(u.twitch_username)
         setChannelInput(u.twitch_username)
@@ -83,21 +86,25 @@ export default function Dashboard() {
             setHistory(h => [...h.slice(-(HISTORY_SIZE - 1)), data.hypeScore])
 
             // Auto-clip : hype élevé pendant 5 s, max 1 clip toutes les 2 min
-            if (data.hypeScore >= 50 && sessionUser) {
+            if (data.hypeScore >= 50 && userRef.current) {
               const now = Date.now()
               if (hypeHighRef.current === 0) hypeHighRef.current = now
               const hypeDuration = now - hypeHighRef.current
-              const cooldown = now - lastClipTime > 120_000
-              if (hypeDuration >= 5_000 && cooldown && !clipCreating) {
+              const cooldown = now - lastClipRef.current > 120_000
+              if (hypeDuration >= 5_000 && cooldown && !clipBusyRef.current) {
+                clipBusyRef.current = true
                 setClipCreating(true)
                 hypeHighRef.current = 0
-                setLastClipTime(now)
+                lastClipRef.current = now
                 fetch('/api/clips', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   credentials: 'include',
                   body: JSON.stringify({ hype_score: data.hypeScore }),
-                }).finally(() => setClipCreating(false))
+                }).finally(() => {
+                  clipBusyRef.current = false
+                  setClipCreating(false)
+                })
               }
             } else {
               hypeHighRef.current = 0
@@ -214,7 +221,7 @@ export default function Dashboard() {
               <>
                 <span className="hidden text-sm text-mute sm:inline">Channel #{channel}</span>
                 <Link href={`/widget/${channel}`} target="_blank" className="btn-ghost hidden h-9 px-3.5 text-sm sm:inline-flex">OBS widget ↗</Link>
-                <a href="/api/auth/twitch" className="btn-primary h-9 px-3.5 text-sm">Connect Twitch</a>
+                <Link href="/login" className="btn-primary h-9 px-3.5 text-sm">Sign in with Twitch</Link>
               </>
             )}
           </div>
