@@ -58,9 +58,11 @@ Ces points doivent être corrigés avant une mise en production d'un SaaS dériv
 
 - **Secret de session en repli** : `lib/session.ts` utilise `'fallback-secret-change-me'` si `NEXTAUTH_SECRET` est absent. Faire échouer le démarrage à l'absence de la variable.
 - **Route `api/widget/score` sans authentification** : le `widget_token` sert de clé. Il doit être long, aléatoire, révocable, et jamais exposé dans des logs.
-- **Webhook Stripe** : `checkout.session.completed` n'utilise que `metadata.user_id` et `metadata.plan`. Vérifier aussi `session.payment_status === 'paid'` et l'idempotence (un même événement peut arriver deux fois).
-- **Checkout sans session** : si l'utilisateur n'est pas connecté, `user_id` n'est pas renseigné et l'achat n'est lié à aucun compte.
-- **`api/clips` POST** : ne vérifie pas le plan de l'utilisateur. Ajouter un contrôle de droits avant de créer un clip.
+- **Corrigé** : secret de session obligatoire (`getSecret()` dans `lib/session.ts`, plus de repli).
+- **Corrigé** : webhook Stripe n'active le plan que si `session.payment_status === 'paid'`.
+- **Corrigé** : `/api/stripe/checkout` exige une session (401 sinon), l'achat est toujours lié à un compte.
+- **Corrigé** : `/api/clips` POST refuse les comptes au plan `free` (plan relu en base).
+- **Restant** : webhook Stripe sans idempotence (un même événement peut arriver deux fois). Il faut stocker les IDs d'événements traités dans une table dédiée.
 - **`api/chat/stream`** : renvoie un flux SSE avec un seul message de connexion, sans données réelles. À ne pas présenter comme fonctionnel.
 - **Table `users` et `twitch_access_token`** : le token Twitch est stocké en clair. Le chiffrer ou le limiter aux colonnes nécessaires.
 - **Clés Supabase** : `supabaseAdmin` ne doit jamais être importé dans un composant client. Garder `lib/supabase.ts` hors des fichiers `'use client'`.

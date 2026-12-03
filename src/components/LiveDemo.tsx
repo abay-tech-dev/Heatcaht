@@ -110,7 +110,7 @@ export default function LiveDemo() {
         }}>
           {messages.length === 0 && (
             <p style={{ color: '#3a3a4a', fontSize: '0.8rem', textAlign: 'center', marginTop: '4rem' }}>
-              Press "Launch demo" to see the magic ✨
+              Press &quot;Launch demo&quot; to see the magic ✨
             </p>
           )}
           {messages.map((m, i) => (

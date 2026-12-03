@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 export default function Contact() {
   return (
@@ -47,12 +48,12 @@ export default function Contact() {
         </div>
       </div>
 
-      <a href="/" style={{ marginTop: '1.5rem', color: '#adadb8', fontSize: '0.875rem', textDecoration: 'none' }}
+      <Link href="/" style={{ marginTop: '1.5rem', color: '#adadb8', fontSize: '0.875rem', textDecoration: 'none' }}
         onMouseEnter={e => (e.currentTarget.style.color = '#ffffff')}
         onMouseLeave={e => (e.currentTarget.style.color = '#adadb8')}
       >
         ← Back to home
-      </a>
+      </Link>
     </main>
   )
 }

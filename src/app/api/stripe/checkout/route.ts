@@ -10,28 +10,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Plan invalide' }, { status: 400 })
   }
 
+  // Achat réservé aux comptes connectés : sans compte, le plan ne serait rattaché à personne.
   const user = await getSession()
+  if (!user) {
+    return NextResponse.json({ error: 'Connexion requise' }, { status: 401 })
+  }
 
-  let customerId: string | undefined
-  if (user) {
-    const { data: dbUser } = await supabaseAdmin
+  const { data: dbUser } = await supabaseAdmin
+    .from('users')
+    .select('stripe_customer_id, email')
+    .eq('id', user.id)
+    .single()
+
+  let customerId = dbUser?.stripe_customer_id ?? undefined
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: dbUser?.email ?? undefined,
+      metadata: { user_id: user.id, twitch_username: user.twitch_username },
+    })
+    customerId = customer.id
+    await supabaseAdmin
       .from('users')
-      .select('stripe_customer_id, email')
+      .update({ stripe_customer_id: customerId })
       .eq('id', user.id)
-      .single()
-
-    customerId = dbUser?.stripe_customer_id ?? undefined
-    if (!customerId) {
-      const customer = await stripe.customers.create({
-        email: dbUser?.email ?? undefined,
-        metadata: { user_id: user.id, twitch_username: user.twitch_username },
-      })
-      customerId = customer.id
-      await supabaseAdmin
-        .from('users')
-        .update({ stripe_customer_id: customerId })
-        .eq('id', user.id)
-    }
   }
 
   const session = await stripe.checkout.sessions.create({
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     line_items: [{ price: planConfig.priceId, quantity: 1 }],
     success_url: `${process.env.NEXTAUTH_URL}/dashboard?success=true`,
     cancel_url: `${process.env.NEXTAUTH_URL}/#pricing`,
-    metadata: { ...(user ? { user_id: user.id } : {}), plan },
+    metadata: { user_id: user.id, plan },
   })
 
   return NextResponse.json({ url: session.url })

@@ -1,8 +1,14 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 
-const SECRET = new TextEncoder().encode(process.env.NEXTAUTH_SECRET ?? 'fallback-secret-change-me')
 const COOKIE = 'heatchat_session'
+
+// Lu à l'exécution (pas au chargement du module) pour ne pas casser le build.
+function getSecret(): Uint8Array {
+  const secret = process.env.NEXTAUTH_SECRET
+  if (!secret) throw new Error('NEXTAUTH_SECRET manquant')
+  return new TextEncoder().encode(secret)
+}
 
 export interface SessionUser {
   id: string
@@ -16,7 +22,7 @@ export async function createSession(user: SessionUser): Promise<string> {
   return new SignJWT({ user })
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('30d')
-    .sign(SECRET)
+    .sign(getSecret())
 }
 
 export async function getSession(): Promise<SessionUser | null> {
@@ -24,7 +30,7 @@ export async function getSession(): Promise<SessionUser | null> {
   const token = cookieStore.get(COOKIE)?.value
   if (!token) return null
   try {
-    const { payload } = await jwtVerify(token, SECRET)
+    const { payload } = await jwtVerify(token, getSecret())
     return (payload as { user: SessionUser }).user
   } catch {
     return null

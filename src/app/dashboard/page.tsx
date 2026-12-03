@@ -317,7 +317,7 @@ export default function Dashboard() {
               <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
                 <div className="text-4xl">💬</div>
                 <p className="text-gray-400 text-sm font-medium">Connect your Twitch channel to see the chat live</p>
-                <p className="text-gray-600 text-xs">Enter your username above and click "Connect chat"</p>
+                <p className="text-gray-600 text-xs">Enter your username above and click &quot;Connect chat&quot;</p>
               </div>
             )}
             {messages.map((msg) => (
