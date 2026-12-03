@@ -11,234 +11,131 @@ async function handleCheckout(plan: string) {
   })
   const data = await res.json()
   if (data.url) window.location.href = data.url
-  else window.location.href = '/api/auth/twitch'
+  else window.location.href = '/login'
 }
+
+const FEATURES = [
+  {
+    title: 'Hype score',
+    desc: 'AI reads your chat every few seconds and tells you when it actually goes wild, not just when someone types "W".',
+    icon: 'M3 17l6-6 4 4 8-8M14 7h7v7',
+  },
+  {
+    title: 'OBS widget',
+    desc: 'A compact overlay that drops into any scene. Your viewers see the heat without leaving the stream.',
+    icon: 'M4 5h16v11H4zM8 20h8M12 16v4',
+  },
+  {
+    title: 'Auto clips',
+    desc: 'When hype stays high for several seconds, HeatChat creates a Twitch clip so the best moment is never lost.',
+    icon: 'M6 6l12 12M18 6L6 18M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0',
+  },
+]
 
 export default function Home() {
   return (
-    <main style={{ backgroundColor: '#0e0e10', minHeight: '100vh', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>
+    <main className="relative isolate overflow-hidden">
+      {/* Halo décoratif (aria-hidden, sans interaction) */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] bg-[radial-gradient(60%_50%_at_50%_0%,rgba(145,71,255,0.28),transparent_70%),radial-gradient(40%_40%_at_80%_20%,rgba(255,78,205,0.16),transparent_70%)]" />
+
+      {/* Nav */}
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
+          <span aria-hidden className="text-xl">🔥</span> HeatChat
+        </Link>
+        <nav className="flex items-center gap-3 text-sm">
+          <Link href="/login" className="rounded-lg px-3 py-2 text-mute hover:text-fg">Log in</Link>
+          <Link href="/register" className="btn-primary h-9! px-4! text-sm">Get started</Link>
+        </nav>
+      </header>
 
       {/* Hero */}
-      <section style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '0 1rem', textAlign: 'center' }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-          backgroundColor: 'rgba(145, 71, 255, 0.15)',
-          border: '1px solid rgba(145, 71, 255, 0.4)',
-          borderRadius: '9999px', padding: '0.4rem 1rem',
-          marginBottom: '1.5rem', fontSize: '0.875rem', color: '#bf94ff',
-          fontWeight: 600, letterSpacing: '0.02em'
-        }}>
-          🔥 Limited Beta Access
-        </div>
-
-        <h1 style={{
-          fontSize: 'clamp(2.5rem, 7vw, 5rem)',
-          fontWeight: 800,
-          lineHeight: 1.1,
-          marginBottom: '1.5rem',
-          background: 'linear-gradient(135deg, #9147ff 0%, #ff4ecd 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text',
-          letterSpacing: '-0.02em'
-        }}>
-          Feel the Heat<br />of Your Chat
+      <section className="mx-auto flex max-w-4xl flex-col items-center px-6 pt-16 pb-24 text-center sm:pt-24">
+        <span className="pill border-brand-400/40 bg-brand-500/10 text-brand-300">
+          Limited beta access
+        </span>
+        <h1 className="mt-6 text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-7xl">
+          Feel the heat<br />
+          <span className="bg-linear-to-r from-brand-400 via-pink to-heat-hot bg-clip-text text-transparent">
+            of your chat
+          </span>
         </h1>
-
-        <p style={{ fontSize: '1.125rem', color: '#adadb8', maxWidth: '38rem', marginBottom: '2.5rem', lineHeight: 1.7 }}>
-          Real-time AI analytics for Twitch streamers. Hype score, engagement, toxicity — directly in OBS.
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mute">
+          Real-time AI analytics for Twitch streamers: hype score, engagement and toxicity, shown live in OBS.
         </p>
-
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Link href="/register" style={{
-            backgroundColor: '#9147ff',
-            color: '#ffffff',
-            fontWeight: 700,
-            padding: '0.875rem 2rem',
-            borderRadius: '0.75rem',
-            textDecoration: 'none',
-            fontSize: '1rem',
-            transition: 'background-color 0.15s ease',
-            display: 'inline-block',
-          }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#772ce8')}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#9147ff')}
-          >
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/register" className="btn-primary h-12 px-7 text-base shadow-[0_0_40px_rgba(145,71,255,0.35)]">
             Try for free →
           </Link>
-          <a href="#pricing" style={{
-            border: '1px solid #2a2a35',
-            color: '#adadb8',
-            fontWeight: 600,
-            padding: '0.875rem 2rem',
-            borderRadius: '0.75rem',
-            textDecoration: 'none',
-            fontSize: '1rem',
-            transition: 'border-color 0.15s ease, color 0.15s ease',
-            display: 'inline-block',
-          }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = '#9147ff'; e.currentTarget.style.color = '#ffffff' }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = '#2a2a35'; e.currentTarget.style.color = '#adadb8' }}
-          >
-            See pricing
-          </a>
+          <a href="#pricing" className="btn-ghost h-12 px-7 text-base">See pricing</a>
         </div>
       </section>
 
-      {/* Live Demo */}
-      <section style={{ padding: '4rem 1rem 6rem', maxWidth: '64rem', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <span style={{
-            display: 'inline-block',
-            backgroundColor: 'rgba(145,71,255,0.15)',
-            border: '1px solid rgba(145,71,255,0.4)',
-            borderRadius: '9999px', padding: '0.3rem 0.9rem',
-            fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em',
-            color: '#bf94ff', textTransform: 'uppercase', marginBottom: '1rem',
-          }}>Live Preview</span>
-          <h2 style={{ fontSize: '1.875rem', fontWeight: 700, color: '#ffffff', marginBottom: '0.75rem' }}>
-            See it in action
-          </h2>
-          <p style={{ color: '#adadb8', fontSize: '1rem' }}>
-            Real-time hype detection — watch the bar explode when the chat goes wild.
-          </p>
+      {/* Démo */}
+      <section className="mx-auto max-w-6xl px-6 pb-28">
+        <div className="mb-10 text-center">
+          <p className="eyebrow">Live preview</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">See it in action</h2>
+          <p className="mt-3 text-mute">Watch the score climb as the chat gets louder.</p>
         </div>
         <LiveDemo />
       </section>
 
-      {/* Features */}
-      <section style={{ padding: '6rem 1rem', maxWidth: '72rem', margin: '0 auto' }}>
-        <h2 style={{ fontSize: '1.875rem', fontWeight: 700, textAlign: 'center', marginBottom: '4rem', color: '#ffffff' }}>
+      {/* Fonctionnalités */}
+      <section className="mx-auto max-w-6xl px-6 pb-28">
+        <h2 className="mb-12 text-center text-3xl font-bold tracking-tight sm:text-4xl">
           Everything you need to understand your chat
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))', gap: '1.5rem' }}>
-          {[
-            { icon: '🔥', title: 'Hype Score', desc: "AI detects when your chat goes wild — even with sarcasm and context." },
-            { icon: '🎯', title: 'OBS Widget', desc: "Drag & drop widget that works in any OBS scene. Your viewers see the heat." },
-            { icon: '🛡️', title: 'Toxicity Alerts', desc: 'Get alerted before things escalate. Protect your community.' },
-          ].map((f) => (
-            <div key={f.title} style={{
-              backgroundColor: '#18181b',
-              borderRadius: '1rem',
-              padding: '2rem',
-              border: '1px solid #2a2a35',
-              transition: 'border-color 0.15s ease',
-            }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = '#9147ff')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = '#2a2a35')}
-            >
-              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>{f.icon}</div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '0.5rem', color: '#ffffff' }}>{f.title}</h3>
-              <p style={{ color: '#adadb8', lineHeight: 1.6 }}>{f.desc}</p>
-            </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {FEATURES.map((f) => (
+            <article key={f.title} className="card group p-7 transition-colors hover:border-brand-400/60">
+              <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-brand-500/15 text-brand-300">
+                <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={f.icon} />
+                </svg>
+              </div>
+              <h3 className="text-lg font-bold">{f.title}</h3>
+              <p className="mt-2 leading-relaxed text-mute">{f.desc}</p>
+            </article>
           ))}
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" style={{ padding: '6rem 1rem', maxWidth: '36rem', margin: '0 auto', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '1.875rem', fontWeight: 700, marginBottom: '0.75rem', color: '#ffffff' }}>
-          Simple pricing
-        </h2>
-        <p style={{ color: '#adadb8', marginBottom: '3rem', fontSize: '1rem' }}>
-          Full access, once, forever.
-        </p>
+      {/* Tarif */}
+      <section id="pricing" className="mx-auto max-w-md px-6 pb-28 text-center">
+        <h2 className="text-3xl font-bold tracking-tight">Simple pricing</h2>
+        <p className="mt-3 mb-10 text-mute">Full access, once, forever.</p>
 
-        <div style={{
-          backgroundColor: '#18181b',
-          border: '2px solid #9147ff',
-          borderRadius: '1.25rem',
-          padding: '2.5rem',
-          boxShadow: '0 0 40px rgba(145, 71, 255, 0.2)',
-          position: 'relative',
-          overflow: 'hidden',
-        }}>
-          {/* Purple glow accent */}
-          <div style={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: '3px',
-            background: 'linear-gradient(90deg, #9147ff, #ff4ecd)',
-          }} />
-
-          <div style={{
-            display: 'inline-block',
-            backgroundColor: 'rgba(145, 71, 255, 0.2)',
-            color: '#bf94ff',
-            fontSize: '0.75rem',
-            fontWeight: 700,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            padding: '0.3rem 0.75rem',
-            borderRadius: '9999px',
-            border: '1px solid rgba(145, 71, 255, 0.4)',
-            marginBottom: '1.5rem',
-          }}>
-            Limited offer
+        <div className="card relative overflow-hidden border-brand-400/50 p-10 text-left shadow-[0_0_60px_rgba(145,71,255,0.18)]">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-brand-500 to-pink" />
+          <span className="pill border-brand-400/40 bg-brand-500/15 text-brand-300">Beta</span>
+          <h3 className="mt-5 text-2xl font-extrabold">Beta access</h3>
+          <div className="mt-4 flex items-baseline gap-2">
+            <span className="text-5xl font-extrabold">$4</span>
+            <span className="text-mute">one-time payment</span>
           </div>
 
-          <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff', marginBottom: '0.5rem' }}>
-            Beta Access
-          </h3>
-
-          <div style={{ margin: '1.5rem 0', lineHeight: 1 }}>
-            <span style={{ fontSize: '3.5rem', fontWeight: 800, color: '#ffffff' }}>$4</span>
-            <span style={{ color: '#adadb8', fontSize: '1rem', marginLeft: '0.4rem' }}>one-time payment</span>
-          </div>
-
-          <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem 0', textAlign: 'left' }}>
-            {[
-              'Real-time OBS widget',
-              'AI hype score',
-              'Toxicity detection',
-              'Lifetime access at beta price',
-            ].map((feature) => (
-              <li key={feature} style={{
-                display: 'flex', alignItems: 'center', gap: '0.6rem',
-                color: '#efeff1', padding: '0.5rem 0',
-                borderBottom: '1px solid #2a2a35',
-                fontSize: '0.95rem',
-              }}>
-                <span style={{ color: '#9147ff', fontWeight: 700, fontSize: '1rem' }}>✓</span>
+          <ul className="mt-8 divide-y divide-line">
+            {['Real-time OBS widget', 'AI hype score', 'Toxicity detection', 'Lifetime access at beta price'].map((feature) => (
+              <li key={feature} className="flex items-center gap-3 py-3 text-sm">
+                <span aria-hidden className="font-bold text-brand-300">✓</span>
                 {feature}
               </li>
             ))}
           </ul>
 
-          <button
-            onClick={() => handleCheckout('beta')}
-            style={{
-              width: '100%',
-              backgroundColor: '#9147ff',
-              color: '#ffffff',
-              fontWeight: 700,
-              fontSize: '1rem',
-              padding: '1rem',
-              borderRadius: '0.75rem',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'background-color 0.15s ease, transform 0.1s ease',
-              letterSpacing: '0.01em',
-            }}
-            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#772ce8'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)' }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#9147ff'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)' }}
-          >
+          <button onClick={() => handleCheckout('beta')} className="btn-primary mt-8 h-12 w-full text-base">
             Get beta access →
           </button>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer style={{ textAlign: 'center', padding: '2rem 1rem 3rem', color: '#adadb8', fontSize: '0.875rem' }}>
-        <div style={{ marginBottom: '0.75rem' }}>
-          <a href="/contact" style={{ color: '#adadb8', textDecoration: 'none', marginRight: '1.5rem' }}
-            onMouseEnter={e => (e.currentTarget.style.color = '#9147ff')}
-            onMouseLeave={e => (e.currentTarget.style.color = '#adadb8')}
-          >Contact</a>
-          <a href="/register" style={{ color: '#adadb8', textDecoration: 'none' }}
-            onMouseEnter={e => (e.currentTarget.style.color = '#9147ff')}
-            onMouseLeave={e => (e.currentTarget.style.color = '#adadb8')}
-          >Create account</a>
+      <footer className="border-t border-line px-6 py-10 text-center text-sm text-mute">
+        <div className="mb-3 flex justify-center gap-6">
+          <Link href="/contact" className="hover:text-fg">Contact</Link>
+          <Link href="/register" className="hover:text-fg">Create account</Link>
         </div>
-        © 2024 HeatChat
+        © {new Date().getFullYear()} HeatChat
       </footer>
     </main>
   )

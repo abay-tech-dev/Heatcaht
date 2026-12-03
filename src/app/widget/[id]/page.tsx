@@ -1,13 +1,25 @@
 'use client'
 
 import { useState, useEffect, use } from 'react'
+import { heatTone } from '@/lib/heat'
 
+// Overlay OBS : fond transparent, pensé pour une source « Navigateur ».
 export default function Widget({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const [hype, setHype] = useState(0)
-  const [prevHype, setPrevHype] = useState(0)
   const [emotes, setEmotes] = useState<string[]>([])
   const [flames, setFlames] = useState<{ id: number; x: number }[]>([])
+
+  // Le layout racine met un fond sombre : on le retire pour l'overlay.
+  useEffect(() => {
+    const prev = document.body.style.background
+    document.documentElement.style.background = 'transparent'
+    document.body.style.background = 'transparent'
+    return () => {
+      document.documentElement.style.background = ''
+      document.body.style.background = prev
+    }
+  }, [])
 
   useEffect(() => {
     if (!id || id === 'undefined' || id === 'demo') return
@@ -18,18 +30,17 @@ export default function Widget({ params }: { params: Promise<{ id: string }> }) 
         if (!res.ok) return
         const data = await res.json()
         const newHype = data.hypeScore ?? 0
-        setHype((prev) => {
-          setPrevHype(prev)
-          if (newHype >= 100) {
-            setFlames((f) => [
-              ...f.slice(-10),
-              ...Array.from({ length: 3 }, (_, i) => ({ id: Date.now() + i, x: Math.random() * 90 })),
-            ])
-          }
-          return newHype
-        })
+        if (newHype >= 100) {
+          setFlames((f) => [
+            ...f.slice(-10),
+            ...Array.from({ length: 3 }, (_, i) => ({ id: Date.now() + i, x: Math.random() * 90 })),
+          ])
+        }
+        setHype(newHype)
         setEmotes(data.topEmotes ?? [])
-      } catch {}
+      } catch {
+        // réseau indisponible : on garde la dernière valeur
+      }
     }
 
     fetchScore()
@@ -43,147 +54,55 @@ export default function Widget({ params }: { params: Promise<{ id: string }> }) 
     return () => clearTimeout(t)
   }, [flames])
 
-  // Couleur de la barre : vert → orange → rouge selon le hype
-  const barColor =
-    hype >= 70 ? '#ef4444' :
-    hype >= 40 ? '#f97316' :
-    '#22c55e'
-
-  const barGlow =
-    hype >= 70 ? 'rgba(239,68,68,0.7)' :
-    hype >= 40 ? 'rgba(249,115,22,0.7)' :
-    'rgba(34,197,94,0.7)'
-
-  const label =
-    hype >= 70 ? '🔥 HOT' :
-    hype >= 40 ? '⚡ LIVE' :
-    '💀 COLD'
+  const tone = heatTone(hype)
 
   return (
-    <div style={{
-      backgroundColor: 'transparent',
-      padding: '16px 20px',
-      fontFamily: "'Inter', sans-serif",
-      minWidth: 320,
-      display: 'inline-block',
-    }}>
-      <div style={{
-        position: 'relative',
-        background: 'rgba(10,10,15,0.92)',
-        border: `1px solid ${barColor}`,
-        borderRadius: 10,
-        padding: '10px 14px',
-        boxShadow: `0 0 18px ${barGlow}, 0 0 50px ${barGlow}22`,
-        transition: 'border-color 0.6s ease, box-shadow 0.6s ease',
-        overflow: 'hidden',
-      }}>
-
-        {/* Scanlines */}
-        <div style={{
-          position: 'absolute', inset: 0, borderRadius: 10, pointerEvents: 'none',
-          background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px)',
-        }} />
-
-        {/* Header row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <div style={{
-              width: 7, height: 7, borderRadius: '50%', backgroundColor: '#22c55e',
-              boxShadow: '0 0 5px #22c55e', animation: 'blink 2s infinite',
-            }} />
-            <span style={{ color: '#94a3b8', fontSize: 10, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase' }}>
-              Chat Heat
-            </span>
-          </div>
-          <span style={{
-            color: barColor, fontSize: 10, fontWeight: 800, letterSpacing: 2,
-            textShadow: `0 0 8px ${barColor}`,
-            transition: 'color 0.6s, text-shadow 0.6s',
-          }}>
-            {label}
+    <div className="inline-block min-w-[320px] p-5 font-sans">
+      <div
+        className="relative overflow-hidden rounded-xl border bg-ink-950/92 px-4 py-3 transition-[border-color,box-shadow] duration-500"
+        style={{
+          borderColor: tone.hex,
+          boxShadow: `0 0 18px ${tone.hex}aa, 0 0 50px ${tone.hex}33`,
+        }}
+      >
+        <div className="mb-2 flex items-center justify-between">
+          <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-mute uppercase">
+            <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-heat-cool" />
+            Chat heat
           </span>
+          <span className={`text-[10px] font-extrabold tracking-[0.2em] ${tone.text}`}>{tone.label}</span>
         </div>
 
-        {/* Score + barre */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{
-            fontSize: 32, fontWeight: 900, lineHeight: 1, minWidth: 46, textAlign: 'right',
-            color: barColor,
-            textShadow: `0 0 16px ${barColor}`,
-            transition: 'color 0.6s, text-shadow 0.6s',
-          }}>
-            {hype}
-          </span>
-          <div style={{ flex: 1 }}>
-            {/* Barre principale */}
-            <div style={{
-              height: 14, backgroundColor: 'rgba(255,255,255,0.07)',
-              borderRadius: 7, overflow: 'hidden', position: 'relative',
-            }}>
-              <div style={{
-                height: '100%',
-                width: `${hype}%`,
-                background: hype >= 70
-                  ? 'linear-gradient(90deg, #22c55e, #f97316, #ef4444)'
-                  : hype >= 40
-                  ? 'linear-gradient(90deg, #22c55e, #f97316)'
-                  : '#22c55e',
-                borderRadius: 7,
-                boxShadow: `0 0 10px ${barGlow}`,
-                transition: 'width 1s cubic-bezier(0.4,0,0.2,1), box-shadow 0.6s',
-              }} />
+        <div className="flex items-center gap-2.5">
+          <span className={`min-w-[46px] text-right text-[32px] leading-none font-black tabular-nums ${tone.text}`}>{hype}</span>
+          <div className="flex-1">
+            <div className="h-3.5 overflow-hidden rounded-full bg-white/10">
+              <div
+                className={`h-full rounded-full transition-[width] duration-1000 ease-out ${tone.bg}`}
+                style={{ width: `${hype}%` }}
+              />
             </div>
-            {/* Ticks */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 3 }}>
-              {[0, 25, 50, 75, 100].map((t) => (
-                <span key={t} style={{ color: '#334155', fontSize: 8, fontWeight: 600 }}>{t}</span>
-              ))}
+            <div className="mt-1 flex justify-between text-[8px] font-semibold text-mute">
+              {[0, 25, 50, 75, 100].map((t) => <span key={t}>{t}</span>)}
             </div>
           </div>
-          <span style={{ color: '#334155', fontSize: 10, fontWeight: 600 }}>
-            {hype > prevHype ? '▲' : hype < prevHype ? '▼' : '–'}
-          </span>
         </div>
 
-        {/* Emotes */}
         {emotes.length > 0 && (
-          <div style={{ display: 'flex', gap: 5, marginTop: 8, flexWrap: 'wrap' }}>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {emotes.map((e) => (
-              <span key={e} style={{
-                backgroundColor: `${barColor}18`,
-                border: `1px solid ${barColor}44`,
-                color: barColor,
-                fontSize: 9, fontWeight: 700,
-                padding: '2px 7px', borderRadius: 20,
-                letterSpacing: 0.5,
-                transition: 'all 0.6s',
-              }}>{e}</span>
+              <span key={e} className={`rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wide ${tone.pill}`}>{e}</span>
             ))}
           </div>
         )}
 
-        {/* Flames at 100 */}
         {flames.length > 0 && (
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, pointerEvents: 'none', height: 60, overflow: 'hidden' }}>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[60px] overflow-hidden">
             {flames.map((f) => (
-              <span key={f.id} style={{
-                position: 'absolute', bottom: 0, left: `${f.x}%`,
-                fontSize: 22, animation: 'riseFlame 1.5s ease-out forwards',
-              }}>🔥</span>
+              <span key={f.id} className="animate-flame-rise absolute bottom-0 text-[22px]" style={{ left: `${f.x}%` }}>🔥</span>
             ))}
           </div>
         )}
-
-        <style>{`
-          @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-          }
-          @keyframes riseFlame {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-60px) scale(1.8); }
-          }
-        `}</style>
       </div>
     </div>
   )
