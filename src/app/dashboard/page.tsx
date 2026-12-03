@@ -214,7 +214,7 @@ export default function Dashboard() {
               <>
                 <span className="hidden text-sm text-mute sm:inline">Channel #{channel}</span>
                 <Link href={`/widget/${channel}`} target="_blank" className="btn-ghost hidden h-9 px-3.5 text-sm sm:inline-flex">OBS widget ↗</Link>
-                <a href="/api/auth/twitch" className="btn-primary h-9 px-3.5 text-sm">Connect Twitch</a>
+                <Link href="/login" className="btn-primary h-9 px-3.5 text-sm">Sign in with Twitch</Link>
               </>
             )}
           </div>
