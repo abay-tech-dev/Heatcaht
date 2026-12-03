@@ -8,13 +8,18 @@ export async function POST(req: NextRequest) {
 
   const { hype_score } = await req.json()
 
+  // Le plan est relu en base (le JWT peut être périmé après un achat).
   const { data: user } = await supabaseAdmin
     .from('users')
-    .select('twitch_id, twitch_access_token')
+    .select('twitch_id, twitch_access_token, plan')
     .eq('id', session.id)
     .single()
 
-  if (!user?.twitch_access_token) {
+  if (!user || user.plan === 'free') {
+    return NextResponse.json({ error: 'Plan requis pour créer des clips' }, { status: 403 })
+  }
+
+  if (!user.twitch_access_token) {
     return NextResponse.json({ error: 'No Twitch token — please log in with Twitch' }, { status: 400 })
   }
 

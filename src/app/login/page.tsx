@@ -50,79 +50,61 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: '#0e0e10' }}>
+    <main className="relative isolate flex min-h-screen items-center justify-center px-4 py-16">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(50%_60%_at_50%_0%,rgba(145,71,255,0.25),transparent_70%)]" />
+
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link href="/" className="text-3xl font-bold" style={{ color: '#9147ff' }}>🔥 HeatChat</Link>
-          <p className="text-gray-400 mt-2">Log in to your account</p>
+        <div className="mb-8 text-center">
+          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+            <span aria-hidden>🔥</span> HeatChat
+          </Link>
+          <p className="mt-2 text-mute">Log in to your account</p>
         </div>
 
-        <div className="rounded-2xl p-8 border space-y-5" style={{ backgroundColor: '#18181b', borderColor: '#2a2a35' }}>
-
+        <div className="card space-y-6 p-8">
           <button
             onClick={handleTwitchLogin}
             disabled={twitchLoading}
-            style={{
-              width: '100%', backgroundColor: '#9147ff', color: '#ffffff',
-              fontWeight: 700, fontSize: '1rem', padding: '0.875rem',
-              borderRadius: '0.75rem', border: 'none',
-              cursor: twitchLoading ? 'not-allowed' : 'pointer',
-              opacity: twitchLoading ? 0.6 : 1,
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.6rem',
-              transition: 'background-color 0.15s',
-            }}
-            onMouseEnter={e => { if (!twitchLoading) (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#772ce8' }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#9147ff' }}
+            className="btn-primary w-full gap-2.5 bg-[#9147ff] text-base"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
             </svg>
-            {twitchLoading ? 'Redirecting...' : 'Sign in with Twitch'}
+            {twitchLoading ? 'Redirecting…' : 'Sign in with Twitch'}
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ flex: 1, height: 1, backgroundColor: '#2a2a35' }} />
-            <span style={{ color: '#adadb8', fontSize: '0.8rem' }}>or</span>
-            <div style={{ flex: 1, height: 1, backgroundColor: '#2a2a35' }} />
+          <div className="flex items-center gap-3 text-xs text-mute">
+            <span className="h-px flex-1 bg-line" />
+            or with email
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           {error && (
-            <div className="bg-red-900/30 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm">
+            <div role="alert" className="rounded-xl border border-heat-hot/40 bg-heat-hot/10 px-4 py-3 text-sm text-heat-hot">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-2">Email</label>
-              <input
-                type="email" value={email} onChange={e => setEmail(e.target.value)} required
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-purple-500"
-                placeholder="your@email.com"
-              />
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-mute">Email</label>
+              <input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required className="field" placeholder="you@example.com" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-2">Password</label>
-              <input
-                type="password" value={password} onChange={e => setPassword(e.target.value)} required
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-purple-500"
-                placeholder="••••••••"
-              />
+              <label htmlFor="password" className="mb-2 block text-sm font-medium text-mute">Password</label>
+              <input id="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required className="field" placeholder="••••••••" />
             </div>
-            <button
-              type="submit" disabled={loading}
-              className="w-full bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors"
-            >
-              {loading ? 'Logging in...' : 'Log in'}
+            <button type="submit" disabled={loading} className="btn-ghost w-full">
+              {loading ? 'Logging in…' : 'Log in'}
             </button>
           </form>
 
-          <p className="text-center text-gray-400 text-sm">
+          <p className="text-center text-sm text-mute">
             No account yet?{' '}
-            <Link href="/register" className="text-purple-400 hover:text-purple-300">Create account</Link>
+            <Link href="/register" className="font-semibold text-brand-300 hover:underline">Create account</Link>
           </p>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

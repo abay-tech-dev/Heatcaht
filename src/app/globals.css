@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ───── Design tokens (Tailwind v4, CSS-first) ─────
+   Surfaces en gris très sombres, texte clair, une seule couleur de marque,
+   et des couleurs d'état réservées à la chaleur du chat (texte + icône toujours). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-ink-950: #0b0b0e;   /* fond de page */
+  --color-ink-900: #121217;   /* surfaces (cartes) */
+  --color-ink-850: #18181f;   /* surfaces relevées */
+  --color-ink-800: #22222c;   /* survol / pistes */
+  --color-line: #2a2a36;      /* bordures */
+  --color-fg: #f2f2f6;        /* texte principal */
+  --color-mute: #9a9aa8;      /* texte secondaire (≈ 7:1 sur ink-950) */
+
+  --color-brand-300: #c4a3ff; /* texte d'accent et focus (AA sur fond sombre) */
+  --color-brand-400: #a970ff;
+  --color-brand-500: #9147ff; /* fond de bouton, texte blanc dessus (≈ 4.6:1, limite AA) — ne pas l’utiliser comme texte (≈ 4.3:1) */
+  --color-brand-600: #7a2ff0;
+  --color-pink: #ff4ecd;
+
+  --color-heat-cool: #38bdf8; /* COLD */
+  --color-heat-warn: #f59e0b; /* LIVE */
+  --color-heat-hot: #ef4444;  /* HOT */
+}
+
+/* ───── Base ───── */
+@layer base {
+  html { @apply h-full antialiased; }
+  body { @apply min-h-full bg-ink-950 text-fg font-sans; }
+  :focus-visible { outline: 2px solid var(--color-brand-300); outline-offset: 2px; }
+}
+
+/* ───── Composants réutilisables ───── */
+@layer components {
+  .btn-primary {
+    @apply inline-flex h-11 items-center whitespace-nowrap justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 bg-brand-500 text-white hover:bg-brand-600;
+  }
+  .btn-ghost {
+    @apply inline-flex h-11 items-center whitespace-nowrap justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-transparent text-fg hover:border-brand-400 hover:bg-ink-800;
+  }
+  .btn-live {
+    @apply inline-flex h-11 items-center whitespace-nowrap justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 bg-heat-hot text-white hover:bg-red-500;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-ink-900;
+  }
+  .field {
+    @apply h-11 w-full rounded-xl border border-line bg-ink-950 px-4 text-sm text-fg outline-none transition-colors placeholder:text-mute/70 focus:border-brand-400;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.12em] text-brand-300 uppercase;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───── Animations ───── */
+@keyframes flame-rise {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-60px) scale(1.8); }
+}
+.animate-flame-rise {
+  animation: flame-rise 1.5s ease-out forwards;
+}
+
+/* Respecte les préférences d'accessibilité : pas d'animations si l'utilisateur les refuse. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

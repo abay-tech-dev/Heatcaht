@@ -18,7 +18,9 @@ export async function POST(req: NextRequest) {
     const session = event.data.object as Stripe.Checkout.Session
     const user_id = session.metadata?.user_id
     const plan = session.metadata?.plan
-    if (user_id && plan) {
+    // Ne débloquer l'accès que si le paiement est effectivement encaissé
+    // (Checkout peut aussi renvoyer "unpaid" pour certains moyens de paiement).
+    if (user_id && plan && session.payment_status === 'paid') {
       await supabaseAdmin
         .from('users')
         .update({ plan })

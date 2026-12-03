@@ -34,76 +34,52 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+    <main className="relative isolate flex min-h-screen items-center justify-center px-4 py-16">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(50%_60%_at_50%_0%,rgba(255,78,205,0.18),transparent_70%)]" />
+
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link href="/" className="text-3xl font-bold text-purple-400">🔥 HeatChat</Link>
-          <p className="text-gray-400 mt-2">Create your streamer account</p>
+        <div className="mb-8 text-center">
+          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+            <span aria-hidden>🔥</span> HeatChat
+          </Link>
+          <p className="mt-2 text-mute">Create your streamer account</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-gray-900 rounded-2xl p-8 border border-gray-800 space-y-5">
+        <form onSubmit={handleSubmit} className="card space-y-5 p-8">
           {error && (
-            <div className="bg-red-900/30 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm">
+            <div role="alert" className="rounded-xl border border-heat-hot/40 bg-heat-hot/10 px-4 py-3 text-sm text-heat-hot">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Twitch Username</label>
+            <label htmlFor="twitch" className="mb-2 block text-sm font-medium text-mute">Twitch username</label>
             <div className="relative">
-              <span className="absolute left-4 top-3 text-gray-500">#</span>
-              <input
-                type="text"
-                value={twitchUsername}
-                onChange={e => setTwitchUsername(e.target.value)}
-                required
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-8 pr-4 py-3 text-white placeholder-gray-500 outline-none focus:border-purple-500"
-                placeholder="yourusername"
-              />
+              <span aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-mute">#</span>
+              <input id="twitch" type="text" value={twitchUsername} onChange={e => setTwitchUsername(e.target.value)} required className="field pl-8" placeholder="yourusername" />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-purple-500"
-              placeholder="your@email.com"
-            />
+            <label htmlFor="email" className="mb-2 block text-sm font-medium text-mute">Email</label>
+            <input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required className="field" placeholder="you@example.com" />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              minLength={8}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-purple-500"
-              placeholder="8 characters minimum"
-            />
+            <label htmlFor="password" className="mb-2 block text-sm font-medium text-mute">Password</label>
+            <input id="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} className="field" placeholder="8 characters minimum" />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors"
-          >
-            {loading ? 'Creating...' : 'Create my account'}
+          <button type="submit" disabled={loading} className="btn-primary w-full">
+            {loading ? 'Creating…' : 'Create my account'}
           </button>
 
-          <p className="text-center text-gray-400 text-sm">
+          <p className="text-center text-sm text-mute">
             Already have an account?{' '}
-            <Link href="/login" className="text-purple-400 hover:text-purple-300">
-              Log in
-            </Link>
+            <Link href="/login" className="font-semibold text-brand-300 hover:underline">Log in</Link>
           </p>
         </form>
       </div>
-    </div>
+    </main>
   )
 }
